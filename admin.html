@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Administração</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: auto;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+        .summary {
+            margin-bottom: 30px;
+        }
+        .summary p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .responses {
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        .response-card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+        .response-card p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        .response-card .name {
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Resultados da Pesquisa</h1>
+
+        <div class="summary" id="summary">
+            <h2>Resumo das Respostas</h2>
+            </div>
+
+        <div class="responses" id="individualResponses">
+            <h2>Respostas Individuais</h2>
+            </div>
+    </div>
+
+    <script>
+        // URL do seu Apps Script - PREENCHA AQUI ANTES DE USAR NO SEU PC!
+        const URL_DO_APPS_SCRIPT = 'SEU_URL_DO_APPS_SCRIPT_AQUI'; 
+
+        const summaryDiv = document.getElementById('summary');
+        const individualResponsesDiv = document.getElementById('individualResponses');
+        const perguntas = [
+            "1. Música:",
+            "2. Estilo:",
+            "3. Shows:",
+            "4. Conteúdo:",
+            "5. Local:"
+        ];
+
+        // Função para buscar e exibir os dados
+        async function buscarResultados() {
+            try {
+                const response = await fetch(URL_DO_APPS_SCRIPT);
+                const dados = await response.json();
+
+                // Dicionário para contar as escolhas
+                const contagem = {};
+
+                // Percorre todos os dados para fazer a contagem e gerar as respostas individuais
+                let htmlRespostas = '';
+                dados.forEach(linha => {
+                    const nome = linha[0];
+                    htmlRespostas += `<div class="response-card"><p class="name">${nome}</p>`;
+                    
+                    for(let i = 1; i < linha.length; i++) {
+                        const resposta = linha[i];
+                        const pergunta = perguntas[i-1];
+                        
+                        // Atualiza a contagem
+                        if (contagem[pergunta] === undefined) {
+                            contagem[pergunta] = {};
+                        }
+                        if (contagem[pergunta][resposta] === undefined) {
+                            contagem[pergunta][resposta] = 0;
+                        }
+                        contagem[pergunta][resposta]++;
+                        
+                        htmlRespostas += `<p>${pergunta} ${resposta}</p>`;
+                    }
+                    htmlRespostas += `</div>`;
+                });
+
+                // Gera o HTML do resumo
+                let htmlResumo = '<h2>Resumo das Respostas</h2>';
+                for (const pergunta in contagem) {
+                    htmlResumo += `<p><strong>${pergunta}</strong></p><ul>`;
+                    for (const resposta in contagem[pergunta]) {
+                        htmlResumo += `<li>${resposta}: ${contagem[pergunta][resposta]} pessoa(s)</li>`;
+                    }
+                    htmlResumo += `</ul>`;
+                }
+
+                summaryDiv.innerHTML = htmlResumo;
+                individualResponsesDiv.innerHTML = htmlRespostas;
+
+            } catch (error) {
+                console.error('Erro ao buscar resultados:', error);
+                summaryDiv.innerHTML = '<p style="text-align: center;">Não foi possível carregar os resultados.</p>';
+            }
+        }
+
+        buscarResultados();
+    </script>
+</body>
+</html>

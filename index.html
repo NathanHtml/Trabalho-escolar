@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Pesquisa</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"], input[type="radio"] {
+            margin-right: 5px;
+        }
+        input[type="text"] {
+            width: calc(100% - 16px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .radio-options label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .admin-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: auto;
+            padding: 10px 15px;
+            background-color: #6c757d;
+        }
+        .admin-button:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="admin-button" onclick="acessarAdmin()">ADMIN</button>
+
+    <div class="container">
+        <h1>Pesquisa de Preferências</h1>
+
+        <form id="meuFormulario">
+
+            <div class="form-group">
+                <label for="nome">Seu Nome:</label>
+                <input type="text" id="nome" name="nome" required>
+            </div>
+
+            <div class="form-group">
+                <label>1. Você gosta mais de música nacional ou internacional?</label>
+                <div class="radio-options">
+                    <input type="radio" id="nac" name="resp1" value="Nacional" required>
+                    <label for="nac">Nacional</label>
+                    <input type="radio" id="inter" name="resp1" value="Internacional">
+                    <label for="inter">Internacional</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>2. Prefere ouvir qual estilo musical?</label>
+                <div class="radio-options">
+                    <input type="radio" id="pop" name="resp2" value="Pop" required>
+                    <label for="pop">Pop</label>
+                    <input type="radio" id="rock" name="resp2" value="Rock">
+                    <label for="rock">Rock</label>
+                    <input type="radio" id="sertanejo" name="resp2" value="Sertanejo">
+                    <label for="sertanejo">Sertanejo</label>
+                    <input type="radio" id="outros" name="resp2" value="Outros">
+                    <label for="outros">Outros</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>3. Você costuma ir a shows?</label>
+                <div class="radio-options">
+                    <input type="radio" id="sim_show" name="resp3" value="Sim" required>
+                    <label for="sim_show">Sim</label>
+                    <input type="radio" id="nao_show" name="resp3" value="Não">
+                    <label for="nao_show">Não</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>4. Gosta mais de filmes ou séries?</label>
+                <div class="radio-options">
+                    <input type="radio" id="filmes" name="resp4" value="Filmes" required>
+                    <label for="filmes">Filmes</label>
+                    <input type="radio" id="series" name="resp4" value="Séries">
+                    <label for="series">Séries</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>5. Prefere assistir coisas em casa ou no cinema?</label>
+                <div class="radio-options">
+                    <input type="radio" id="casa" name="resp5" value="Em casa" required>
+                    <label for="casa">Em casa</label>
+                    <input type="radio" id="cinema" name="resp5" value="No cinema">
+                    <label for="cinema">No cinema</label>
+                </div>
+            </div>
+
+            <button type="submit">Enviar Respostas</button>
+        </form>
+    </div>
+
+    <script>
+        // URLs do seu projeto - PREENCHA AQUI ANTES DE USAR NO SEU PC!
+        const URL_DO_APPS_SCRIPT = 'SEU_URL_DO_APPS_SCRIPT_AQUI'; 
+        
+        const form = document.getElementById('meuFormulario');
+        const senhaAdmin = "10102020";
+
+        // Função para enviar os dados do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const dadosFormulario = new FormData(form);
+            
+            fetch(URL_DO_APPS_SCRIPT, { method: 'POST', body: dadosFormulario })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === 'sucesso') {
+                        alert('Suas respostas foram salvas com sucesso!');
+                        form.reset();
+                    } else {
+                        alert('Ops! Algo deu errado.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Ops! Algo deu errado.');
+                });
+        });
+
+        // Função para o botão ADMIN
+        function acessarAdmin() {
+            const senhaDigitada = prompt("Por favor, digite a senha de administrador:");
+            if (senhaDigitada === senhaAdmin) {
+                // Abre a página de administração local
+                window.open('admin.html', '_blank');
+            } else {
+                alert("Senha incorreta!");
+            }
+        }
+    </script>
+</body>
+</html>
